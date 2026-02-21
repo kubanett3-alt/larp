@@ -1,143 +1,234 @@
-// ── PRELOADER SEQUENCER ─────────────────────────────────────
-const loadBar = document.getElementById('loadBar');
-const loadStatus = document.getElementById('loadStatus');
-const preloader = document.getElementById('preloader');
-const content = document.body;
+/**
+ * OBSCURA PREMIUM APPLICATION LOGIC
+ */
 
-const stages = [
-    { pct: 20, text: 'Wczytywanie modułów jądra...' },
-    { pct: 45, text: 'Nawiązywanie bezpiecznego połączenia...' },
-    { pct: 70, text: 'Szyfrowanie pakietów danych...' },
-    { pct: 90, text: 'Autoryzacja dostępu...' },
-    { pct: 100, text: 'Gotowy' }
-];
+document.addEventListener('DOMContentLoaded', () => {
+    initRouter();
+    initTabs();
+    initCanvas();
+    initStats();
+    window.addEventListener('scroll', handleNavbar);
+});
 
-let currentStage = 0;
+// DYNAMIC STATS
+function initStats() {
+    const playerStat = document.getElementById('stat-players');
+    if (!playerStat) return;
+
+    let basePlayers = 1248;
+    setInterval(() => {
+        const change = Math.floor(Math.random() * 5) - 2;
+        basePlayers += change;
+        playerStat.textContent = basePlayers.toLocaleString();
+    }, 3000);
+}
+
+// ENVIRONMENT DETECTION
+const isLocalFile = window.location.protocol === 'file:';
+
+// ROUTER LOGIC
+function initRouter() {
+    const getPath = () => {
+        if (isLocalFile) {
+            return window.location.hash.replace('#', '') || 'default';
+        }
+        return window.location.pathname;
+    };
+
+    const navigate = (path) => {
+        if (path === 'load' || path === '/load') {
+            runPreloader();
+        } else if (path === 'main' || path === '/main') {
+            skipPreloader();
+        } else {
+            // Initial entry: Start with load
+            runPreloader();
+            updateURL('load');
+        }
+    };
+
+    const updateURL = (path) => {
+        const target = isLocalFile ? `#${path}` : `/${path}`;
+        window.history.replaceState({}, '', target);
+    };
+
+    // Initial Nav
+    navigate(getPath());
+
+    // Handle back/forward/hash navigation
+    const navHandler = () => {
+        const path = getPath();
+        if (path === 'load' || path === '/load') location.reload();
+        if (path === 'main' || path === '/main') skipPreloader();
+    };
+
+    window.addEventListener(isLocalFile ? 'hashchange' : 'popstate', navHandler);
+}
 
 function runPreloader() {
-    if (currentStage >= stages.length) {
-        setTimeout(() => {
-            preloader.classList.add('hidden');
-            content.classList.add('reveal-active');
-        }, 500);
-        return;
-    }
+    const loader = document.getElementById('preloader');
+    const bar = document.getElementById('loadBar');
+    const status = document.getElementById('loadStatus');
+    if (!loader) return;
 
-    const stage = stages[currentStage];
-    loadBar.style.width = stage.pct + '%';
-    loadStatus.textContent = stage.text;
+    document.body.style.overflow = 'hidden';
 
-    currentStage++;
-    const delay = Math.random() * 400 + 400; // random realistic delay
-    setTimeout(runPreloader, delay);
+    const steps = [
+        { progress: 20, text: 'LOADING ASSETS...' },
+        { progress: 50, text: 'ESTABLISHING SECURE CONNECTION...' },
+        { progress: 80, text: 'DECRYPTING INTERFACE...' },
+        { progress: 100, text: 'SYSTEM READY' }
+    ];
+
+    let currentStep = 0;
+    const interval = setInterval(() => {
+        if (currentStep < steps.length) {
+            bar.style.width = `${steps[currentStep].progress}%`;
+            status.textContent = steps[currentStep].text;
+            currentStep++;
+        } else {
+            clearInterval(interval);
+            setTimeout(() => {
+                loader.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+
+                // Final URL update to /main or #main
+                const nextPath = isLocalFile ? '#main' : '/main';
+                window.history.pushState({}, '', nextPath);
+            }, 500);
+        }
+    }, 400);
 }
 
-window.addEventListener('load', runPreloader);
-
-// ── PARTICLE BACKGROUND ────────────────────────────────────
-const cv = document.getElementById('bgCanvas');
-const cx = cv.getContext('2d');
-let W = cv.width = window.innerWidth;
-let H = cv.height = window.innerHeight;
-
-window.addEventListener('resize', () => {
-    W = cv.width = window.innerWidth;
-    H = cv.height = window.innerHeight;
-});
-
-class Particle {
-    constructor() {
-        this.reset();
-    }
-    reset() {
-        this.x = Math.random() * W;
-        this.y = Math.random() * H;
-        this.vx = (Math.random() - 0.5) * 0.4;
-        this.vy = (Math.random() - 0.5) * 0.4;
-        this.size = Math.random() * 1.5 + 0.5;
-    }
-    update() {
-        this.x += this.vx;
-        this.y += this.vy;
-        if (this.x < 0 || this.x > W || this.y < 0 || this.y > H) this.reset();
-    }
-    draw() {
-        cx.fillStyle = 'rgba(68, 136, 255, 0.2)';
-        cx.beginPath();
-        cx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-        cx.fill();
-    }
+function skipPreloader() {
+    const loader = document.getElementById('preloader');
+    if (loader) loader.classList.add('hidden');
+    document.body.style.overflow = 'auto';
 }
 
-const particles = Array.from({ length: 80 }, () => new Particle());
+// TAB SYSTEM
+function initTabs() {
+    const links = document.querySelectorAll('.nav-link[data-tab]');
+    const triggers = document.querySelectorAll('[data-tab-trigger]');
 
-function animate() {
-    cx.clearRect(0, 0, W, H);
-
-    // Draw grid
-    cx.strokeStyle = 'rgba(255, 255, 255, 0.02)';
-    cx.lineWidth = 1;
-    for (let x = 0; x < W; x += 80) { cx.beginPath(); cx.moveTo(x, 0); cx.lineTo(x, H); cx.stroke(); }
-    for (let y = 0; y < H; y += 80) { cx.beginPath(); cx.moveTo(0, y); cx.lineTo(W, y); cx.stroke(); }
-
-    particles.forEach(p => {
-        p.update();
-        p.draw();
-    });
-
-    // Draw connections
-    cx.strokeStyle = 'rgba(68, 136, 255, 0.05)';
-    for (let i = 0; i < particles.length; i++) {
-        for (let j = i + 1; j < particles.length; j++) {
-            const dx = particles[i].x - particles[j].x;
-            const dy = particles[i].y - particles[j].y;
-            const dist = Math.sqrt(dx * dx + dy * dy);
-            if (dist < 150) {
-                cx.beginPath();
-                cx.moveTo(particles[i].x, particles[i].y);
-                cx.lineTo(particles[j].x, particles[j].y);
-                cx.stroke();
+    window.switchTab = (tabId) => {
+        // Update Sections
+        document.querySelectorAll('.tab-section').forEach(section => {
+            section.classList.remove('active');
+            if (section.id === `tab-${tabId}`) {
+                section.classList.add('active');
             }
-        }
-    }
+        });
 
-    requestAnimationFrame(animate);
-}
+        // Update Nav Links
+        links.forEach(link => {
+            link.classList.toggle('active', link.getAttribute('data-tab') === tabId);
+        });
 
-animate();
+        // Scroll Top
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
 
-// ── TAB SWITCHER ───────────────────────────────────────────
-function switchTab(tabId) {
-    // Scroll to top
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-
-    // Update Links
-    document.querySelectorAll('.nav-link').forEach(link => {
-        link.classList.remove('active');
-        if (link.getAttribute('onclick')?.includes(`'${tabId}'`)) {
-            link.classList.add('active');
-        }
+    links.forEach(link => {
+        link.addEventListener('click', (e) => {
+            const href = link.getAttribute('href');
+            if (href && href.startsWith('#')) {
+                e.preventDefault();
+                window.switchTab(link.getAttribute('data-tab'));
+            }
+        });
     });
 
-    // Update Sections
-    document.querySelectorAll('.tab-section').forEach(sec => {
-        sec.classList.remove('active');
+    triggers.forEach(trigger => {
+        trigger.addEventListener('click', () => {
+            window.switchTab(trigger.getAttribute('data-tab-trigger'));
+        });
     });
-
-    const target = document.getElementById('tab-' + tabId);
-    if (target) {
-        target.classList.add('active');
-    }
 }
 
-// ── NAVBAR SCROLL ──────────────────────────────────────────
-window.addEventListener('scroll', () => {
+// NAVBAR EFFECT
+function handleNavbar() {
     const nav = document.querySelector('.navbar');
     if (window.scrollY > 50) {
-        nav.style.background = 'rgba(0, 0, 0, 0.9)';
         nav.style.height = '70px';
+        nav.style.background = 'rgba(5, 5, 5, 0.95)';
     } else {
-        nav.style.background = 'linear-gradient(to bottom, rgba(0,0,0,0.8), transparent)';
         nav.style.height = '80px';
+        nav.style.background = 'rgba(5, 5, 5, 0.8)';
     }
-});
+}
+
+// BACKGROUND CANVAS (Sophisticated Particle System)
+function initCanvas() {
+    const canvas = document.getElementById('bgCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    const resize = () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    };
+
+    window.addEventListener('resize', resize);
+    resize();
+
+    class Particle {
+        constructor() {
+            this.reset();
+        }
+
+        reset() {
+            this.x = Math.random() * canvas.width;
+            this.y = Math.random() * canvas.height;
+            this.size = Math.random() * 2 + 0.5;
+            this.speedX = Math.random() * 0.5 - 0.25;
+            this.speedY = Math.random() * 0.5 - 0.25;
+            this.alpha = Math.random() * 0.5 + 0.1;
+        }
+
+        update() {
+            this.x += this.speedX;
+            this.y += this.speedY;
+
+            if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+            if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+        }
+
+        draw() {
+            ctx.fillStyle = `rgba(255, 45, 85, ${this.alpha})`;
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+
+    for (let i = 0; i < 100; i++) {
+        particles.push(new Particle());
+    }
+
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        particles.forEach((p, index) => {
+            p.update();
+            p.draw();
+
+            // Connect lines
+            for (let j = index + 1; j < particles.length; j++) {
+                const dist = Math.hypot(p.x - particles[j].x, p.y - particles[j].y);
+                if (dist < 150) {
+                    ctx.strokeStyle = `rgba(255, 45, 85, ${0.1 * (1 - dist / 150)})`;
+                    ctx.lineWidth = 0.5;
+                    ctx.beginPath();
+                    ctx.moveTo(p.x, p.y);
+                    ctx.lineTo(particles[j].x, particles[j].y);
+                    ctx.stroke();
+                }
+            }
+        });
+
+        requestAnimationFrame(animate);
+    }
+
+    animate();
+}
