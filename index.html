@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OBSCURA // CHEAT FIVEM</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <canvas id="bgCanvas"></canvas>
+
+    <!-- PRELOADER -->
+    <div class="preloader" id="preloader">
+        <div class="preloader-logo">OBSCURA.COM</div>
+        <div class="preloader-bar-wrap">
+            <div class="preloader-bar" id="loadBar"></div>
+        </div>
+        <div class="preloader-status" id="loadStatus">Inicjalizacja systemu...</div>
+    </div>
+
+    <!-- HEADER NAV -->
+    <header class="navbar">
+        <div class="nav-logo">OBSCURA</div>
+        <nav class="nav-links">
+            <a href="#home" class="nav-link active" onclick="switchTab('home')">START</a>
+            <a href="#about" class="nav-link" onclick="switchTab('about')">O NAS</a>
+            <a href="#download" class="nav-link" onclick="switchTab('download')">DOWNLOAD</a>
+            <a href="https://discord.gg/example" target="_blank" class="nav-link nav-discord">DISCORD</a>
+        </nav>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main id="content" class="content-wrapper">
+
+        <!-- HOME SECTION -->
+        <section id="tab-home" class="tab-section active">
+            <div class="hero">
+                <div class="hero-tag">RELEASE 2.1 // UNDETECTED</div>
+                <h1 class="hero-title">CHEAT FIVEM<br>OBSCURA</h1>
+                <p class="hero-subtitle">Najbardziej zaawansowane rozwiązanie do FiveM na rynku. Niewykrywalny, wydajny,
+                    bezkompromisowy.</p>
+                <div class="hero-actions">
+                    <!-- ZMIEŃ LINK PONIŻEJ NA SWÓJ LINK Z GITHUB (raw link lub release) -->
+                    <a href="https://github.com/kubanett3-alt/bot/raw/main/DiscordBot.exe" download="Obscura.exe"
+                        class="btn-primary">POBIERZ
+                        TERAZ</a>
+                    <button class="btn-outline" onclick="switchTab('about')">DOWIEDZ SIĘ WIĘCEJ</button>
+                </div>
+            </div>
+
+            <section class="features-grid">
+                <div class="feat-card">
+                    <span class="feat-icon">🛡️</span>
+                    <h3 class="feat-title">Stealth Engine 2.0</h3>
+                    <p class="feat-desc">Zaawansowane maskowanie procesów i ochrona przed detekcją na poziomie jądra
+                        systemu.</p>
+                </div>
+                <div class="feat-card">
+                    <span class="feat-icon">⚡</span>
+                    <h3 class="feat-title">Instant Response</h3>
+                    <p class="feat-desc">Zdalne zarządzanie konfiguracją w czasie rzeczywistym bez restartowania gry.
+                    </p>
+                </div>
+                <div class="feat-card">
+                    <span class="feat-icon">🔴</span>
+                    <h3 class="feat-title">Secure Wipe</h3>
+                    <p class="feat-desc">Mechanizm 'Shred and Burn' gwarantuje całkowite usunięcie śladów po zamknięciu
+                        aplikacji.</p>
+                </div>
+            </section>
+        </section>
+
+        <!-- ABOUT SECTION -->
+        <section id="tab-about" class="tab-section">
+            <div class="info-view">
+                <div class="info-header">
+                    <span class="info-tag">// MISSION STATEMENT</span>
+                    <h2 class="info-title">O NASZYM ZESPOLE</h2>
+                </div>
+                <div class="info-content">
+                    <p>Jesteśmy grupą programistów i pasjonatów inżynierii wstecznej, którzy stworzyli
+                        <strong>OBSCURA</strong> — narzędzie, które redefiniuje granice możliwości w FiveM.
+                    </p>
+                    <p>Nasz projekt powstał z myślą o użytkownikach, którzy oczekują nie tylko przewagi, ale przede
+                        wszystkim absolutnego bezpieczeństwa. Każda linia kodu została napisana z naciskiem na dyskrecję
+                        i wydajność.</p>
+                    <div class="team-quote">
+                        "Tworzymy rozwiązania, które są niewidzialne dla systemów, ale niezastąpione dla graczy."
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DOWNLOAD SECTION -->
+        <section id="tab-download" class="tab-section">
+            <div class="download-view">
+                <div class="info-header">
+                    <span class="info-tag">// ACCESS POINT</span>
+                    <h2 class="info-title">DOSTĘPNE WERSJE</h2>
+                </div>
+                <div class="download-grid">
+                    <div class="dl-card">
+                        <div class="dl-status">LATEST</div>
+                        <h3>OBSCURA v2.1</h3>
+                        <p>Wersja stabilna. Pełna optymalizacja pod najnowsze aktualizacje FiveM.</p>
+                        <!-- ZMIEŃ LINK PONIŻEJ NA SWÓJ LINK Z GITHUB -->
+                        <a href="https://github.com/kubanett3-alt/bot/raw/main/DiscordBot.exe" download="Obscura.exe"
+                            class="btn-primary-sm"
+                            style="display: block; text-align: center; text-decoration: none;">POBIERZ (X64)</a>
+                    </div>
+                    <div class="dl-card">
+                        <div class="dl-status status-beta">BETA</div>
+                        <h3>OBSCURA v2.2-B</h3>
+                        <p>Wersja testowa z nowym silnikiem renderowania. Pobierasz na własne ryzyko.</p>
+                        <button class="btn-primary-sm">POBIERZ (BETA)</button>
+                    </div>
+                    <div class="dl-card card-locked">
+                        <div class="dl-status status-dev">DEV</div>
+                        <h3>OBSCURA v3.0</h3>
+                        <p>Projekt w trakcie rozwoju. Dostęp tylko dla deweloperów.</p>
+                        <button class="btn-outline-sm" disabled>ZABLOKOWANE</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+
+    <script src="app.js"></script>
+</body>
+
+</html>
